@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.VisualStudio.Sdk.Build">
+  <PropertyGroup>
+    <TargetFrameworks>vs18_12</TargetFrameworks>
+    <GeneratePkgDefFile>False</GeneratePkgDefFile>
+    <ExtensionType>VSSDK</ExtensionType>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+</Project>
