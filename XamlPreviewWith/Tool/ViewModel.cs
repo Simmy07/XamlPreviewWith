@@ -1,4 +1,4 @@
-﻿using MVVM;
+﻿using Community.VisualStudio.Toolkit;
 using EnvDTE;
 using Microsoft.VisualStudio.Shell;
 using System;
@@ -6,38 +6,45 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Input;
+using System.Windows.Controls;
 using System.Windows.Markup;
 using System.Windows.Media;
-using System.Xml;
 using System.Xml.Linq;
-using System.Windows.Controls;
-using System.Threading.Tasks;
-using System.Text.RegularExpressions;
 
-namespace ResourceDictionaryPreviewer
+namespace XamlPreviewWith
 {
-  public class RDPViewModel : BindableBase
+  public class XPWViewModel : BindableBase
   {
-    public RDPViewModel( )
+    public XPWViewModel( )
     {
     }
 
-    internal void NotifyDocumentShown( )
+    internal void OnDocumentSaved( string filePath )
+    {
+      if ( !string.IsNullOrEmpty( filePath ) && filePath.EndsWith( ".xaml", StringComparison.OrdinalIgnoreCase ) )
+      {
+        ParseActiveDocument( );
+      }
+    }
+
+    internal void OnActiveFrameChanged( ActiveFrameChangeEventArgs args )
     {
       ParseActiveDocument( );
     }
 
-    internal void NotifyDocumentSaved( )
+    internal void OnBuildDone( bool obj )
     {
       ParseActiveDocument( );
     }
 
-    internal void RefreshActiveDocument( )
+    internal async Task RefreshPreviewAsync( )
     {
       ParseActiveDocument( );
     }
+
 
     public ObservableCollection<FrameworkElement> PreviewElements { get; } = new ObservableCollection<FrameworkElement>( );
 
@@ -51,31 +58,35 @@ namespace ResourceDictionaryPreviewer
     private void ParseActiveDocument( )
     {
       ThreadHelper.ThrowIfNotOnUIThread( );
+
       try
       {
-        var dte = (EnvDTE80.DTE2) Package.GetGlobalService( typeof( EnvDTE.DTE ) );
-        if ( dte?.ActiveDocument != null )
+        var dte = (EnvDTE80.DTE2)Package.GetGlobalService(typeof(EnvDTE.DTE));
+        string fullName = dte?.ActiveDocument?.FullName;
+
+        // Ignore non-XAML files (keeps the last valid XAML preview on screen when editing .cs files)
+        if ( string.IsNullOrEmpty( fullName ) || !fullName.EndsWith( ".xaml", StringComparison.OrdinalIgnoreCase ) )
         {
-          TextDocument doc = (TextDocument) ( dte.ActiveDocument.Object( "TextDocument" ) );
+          return;
+        }
 
-          if ( doc != null )
+        TextDocument doc = (TextDocument)dte.ActiveDocument.Object("TextDocument");
+        if ( doc != null )
+        {
+          var p = doc.StartPoint.CreateEditPoint();
+          string xamlstring = p.GetText(doc.EndPoint);
+
+          ErrorMessage = null;
+
+          var ownerAssemblyName = AssemblyLoaderHelper.EnsureProjectAssembliesLoaded(fullName);
+          var previewElements = ParsePreview(xamlstring, fullName, ownerAssemblyName).ToArray();
+
+          PreviewElements.Clear( );
+          foreach ( var element in previewElements )
           {
-            var p = doc.StartPoint.CreateEditPoint( );
-            string xamlstring = p.GetText( doc.EndPoint );
-
-
-            ErrorMessage = null;
-
-            var ownerAssemblyName = AssemblyLoaderHelper.EnsureProjectAssembliesLoaded( dte.ActiveDocument.FullName );
-            var previewElements = ParsePreview( xamlstring, dte.ActiveDocument.FullName, ownerAssemblyName );
-
-            PreviewElements.Clear( );
-            foreach ( var element in previewElements )
-            {
-              PreviewElements.Add( element );
-            }
-            OnPropertyChanged( nameof( PreviewElements ) );
+            PreviewElements.Add( element );
           }
+          OnPropertyChanged( nameof( PreviewElements ) );
         }
       }
       catch ( Exception e )
@@ -86,8 +97,6 @@ namespace ResourceDictionaryPreviewer
 
         ErrorMessage = $"{inner.GetType( ).Name}: {inner.Message}";
       }
-
-
     }
 
     private static readonly XNamespace PreviewNs = "urn:wpf-preview";
@@ -392,7 +401,7 @@ namespace ResourceDictionaryPreviewer
       precedingResourceElements.Add( root );
     }
 
-#endregion
+    #endregion
 
   }
 }

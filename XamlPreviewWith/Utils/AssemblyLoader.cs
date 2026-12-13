@@ -6,7 +6,7 @@ using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 
-namespace ResourceDictionaryPreviewer
+namespace XamlPreviewWith
 {
   public static class AssemblyLoaderHelper
   {

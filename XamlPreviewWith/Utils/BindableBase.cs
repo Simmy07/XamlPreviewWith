@@ -4,7 +4,7 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 
-namespace MVVM
+namespace XamlPreviewWith
 {
   public abstract class BindableBase : INotifyPropertyChanged
   {

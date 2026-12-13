@@ -3,10 +3,12 @@
   <Metadata>
     <Identity Id="XamlPreviewWith.a3bafc9b-3064-44c5-887d-3a6d0a9b24a9" Version="1.0" Language="en-US" Publisher="Szymon Łuczak" />
     <DisplayName>XamlPreviewWith</DisplayName>
-    <Description>XamlPreviewWith — WPF ResourceDictionary &amp; Multi-Theme Previewer</Description>
+    <Description>Xaml PreviewWith — WPF ResourceDictionary &amp; Multi-Theme Previewer</Description>
   </Metadata>
   <Installation ExtensionType="VSSDK">
     <InstallationTarget Id="Microsoft.VisualStudio.Community" Version="|%CurrentProject%;GetInstallationTargetVersion|" />
+    <InstallationTarget Id="Microsoft.VisualStudio.Pro" Version="|%CurrentProject%;GetInstallationTargetVersion|" />
+    <InstallationTarget Id="Microsoft.VisualStudio.Enterprise" Version="|%CurrentProject%;GetInstallationTargetVersion|" />
   </Installation>
   <Dependencies>
     <Dependency Id="Microsoft.Framework.NDP" DisplayName="Microsoft .NET Framework" Version="[4.5,)" d:Source="Manual" />

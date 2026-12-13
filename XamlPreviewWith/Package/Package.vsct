@@ -46,7 +46,7 @@
         <Parent guid="guidSHLMainMenu" id="IDG_VS_WNDO_OTRWNDWS1"/>
         <Icon guid="guidImages" id="bmpPic1" />
         <Strings>
-          <ButtonText>Xaml Preview With</ButtonText>
+          <ButtonText>Xaml PreviewWith</ButtonText>
         </Strings>
       </Button>
     </Buttons>
@@ -64,7 +64,7 @@
 
   <Symbols>
     <!-- This is the package guid. -->
-    <GuidSymbol name="guidPackage" value="{f53f6df3-3c57-4da8-9786-460ecc97ae0d}" />
+    <GuidSymbol name="guidPackage" value="{45e731fe-9385-4ff6-9f1e-45bfb7d42982}" />
 
     <!-- This is the guid used to group the menu commands together -->
     <GuidSymbol name="guidPackageCmdSet" value="{9e1699e3-5ab6-4cf1-bbfa-d2004f26c4d6}">

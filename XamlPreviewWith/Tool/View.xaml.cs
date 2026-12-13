@@ -1,34 +1,66 @@
-﻿using Microsoft.VisualStudio.Shell;
+﻿using Community.VisualStudio.Toolkit;
+using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Markup;
+using System.Windows.Threading;
 
-namespace ResourceDictionaryPreviewer
+namespace XamlPreviewWith
 {
   /// <summary>
-  /// Interaction logic for ResourceDictionaryViewerControl.
+  /// Interaction logic for XPWView.
   /// </summary>
-  public partial class RDPView : UserControl
+  public partial class XPWView : UserControl
   {
-    /// <summary>
-    /// Initializes a new instance of the <see cref="RDPView"/> class.
-    /// </summary>
-    public RDPView( )
+    private readonly XPWViewModel _viewModel;
+    private bool _isSubscribed;
+
+    public XPWView( )
     {
-      this.InitializeComponent( );
-      this.DataContext = new RDPViewModel( );
-      
-      Loaded += ( s, e ) => Dispatcher.UnhandledException += OnDispatcherUnhandledException;
-      Unloaded += ( s, e ) => Dispatcher.UnhandledException -= OnDispatcherUnhandledException;
+      InitializeComponent( );
+      _viewModel = new XPWViewModel( );
+      DataContext = _viewModel;
+
+      Loaded += OnLoaded;
+      Unloaded += OnUnloaded;
     }
 
-    private void OnDispatcherUnhandledException( object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e )
+    private void OnLoaded( object sender, RoutedEventArgs e )
     {
-      if ( e.Exception is System.Windows.Markup.XamlParseException xamlEx && DataContext is RDPViewModel vm )
+      if ( _isSubscribed )
+        return;
+
+      _isSubscribed = true;
+      Dispatcher.UnhandledException += OnDispatcherUnhandledException;
+
+      VS.Events.DocumentEvents.Saved += _viewModel.OnDocumentSaved;
+      VS.Events.WindowEvents.ActiveFrameChanged += _viewModel.OnActiveFrameChanged;
+      VS.Events.BuildEvents.SolutionBuildDone += _viewModel.OnBuildDone;
+
+      // Refresh immediately when the tool window becomes visible
+      _ = _viewModel.RefreshPreviewAsync( );
+    }
+
+    private void OnUnloaded( object sender, RoutedEventArgs e )
+    {
+      if ( !_isSubscribed )
+        return;
+
+      _isSubscribed = false;
+      Dispatcher.UnhandledException -= OnDispatcherUnhandledException;
+
+      VS.Events.DocumentEvents.Saved -= _viewModel.OnDocumentSaved;
+      VS.Events.WindowEvents.ActiveFrameChanged -= _viewModel.OnActiveFrameChanged;
+      VS.Events.BuildEvents.SolutionBuildDone -= _viewModel.OnBuildDone;
+    }
+
+    private void OnDispatcherUnhandledException( object sender, DispatcherUnhandledExceptionEventArgs e )
+    {
+      if ( e.Exception is XamlParseException xamlEx )
       {
         var inner = xamlEx.InnerException ?? xamlEx;
-        vm.ErrorMessage = inner.Message;
-        e.Handled = true; // Prevents VS from crashing or showing an unhandled exception dialog
+        _viewModel.ErrorMessage = inner.Message;
+        e.Handled = true;
       }
     }
-
   }
 }
