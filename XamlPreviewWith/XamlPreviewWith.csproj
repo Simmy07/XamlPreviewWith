@@ -10,13 +10,13 @@
     <UseWPF>true</UseWPF>
   </PropertyGroup>
   <ItemGroup>
-    <None Include="RDPCommand.cs" />
+    <None Include="Package\Command.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Community.VisualStudio.Toolkit.17" Version="17.0.551" />
   </ItemGroup>
   <ItemGroup>
-    <VSCTCompile Update="PreviewerPackage.vsct">
+    <VSCTCompile Update="Package\Package.vsct">
       <ResourceName>Menus.ctmenu</ResourceName>
     </VSCTCompile>
   </ItemGroup>
