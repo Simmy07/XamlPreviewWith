@@ -32,6 +32,16 @@ namespace ResourceDictionaryPreviewer
             var pane = await PreviewToolWindow.ShowAsync( );
             VS.Events.DocumentEvents.Saved += _ => ((pane?.Content as RDPView)?.DataContext as RDPViewModel)?.NotifyDocumentSaved( );
             VS.Events.WindowEvents.ActiveFrameChanged += _ => ((pane?.Content as RDPView)?.DataContext as RDPViewModel)?.NotifyDocumentShown( );
+
+            VS.Events.BuildEvents.SolutionBuildDone += succeeded =>
+            {
+              if ( succeeded )
+              {
+                // Re-runs RefreshPreviewAsync on the active XAML document with the newly compiled DLL
+                ((pane?.Content as RDPView)?.DataContext as RDPViewModel)?.RefreshActiveDocument( );
+              }
+            };
+
           } );
         } ) );
         await RDPCommand.InitializeAsync(this);

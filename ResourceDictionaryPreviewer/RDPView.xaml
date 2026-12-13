@@ -7,26 +7,20 @@
              x:Name="ToolWindow"
              d:DesignHeight="600"
              d:DesignWidth="800"
-             Background="{DynamicResource {x:Static vsshell:VsBrushes.WindowKey}}"
-             Foreground="{DynamicResource {x:Static vsshell:VsBrushes.WindowTextKey}}"
              mc:Ignorable="d">
   <DockPanel>
-    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-      <ItemsControl ItemsSource="{Binding PreviewElements}">
-        <ItemsControl.ItemsPanel>
-          <ItemsPanelTemplate>
-            <WrapPanel Orientation="Horizontal" />
-          </ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
-      </ItemsControl>
-    </ScrollViewer>
-    <Border Padding="8,6"
-            Background="#3A1D1D"
-            BorderBrush="#E55353"
-            BorderThickness="0,1,0,0"
-            DockPanel.Dock="Bottom">
-      <Border.Style>
-        <Style TargetType="Border">
+    <TextBox MaxHeight="200"
+             Margin="6"
+             Padding="8,6"
+             BorderBrush="DarkRed"
+             BorderThickness="1"
+             DockPanel.Dock="Bottom"
+             FontSize="11"
+             IsReadOnly="True"
+             Text="{Binding ErrorMessage}"
+             TextWrapping="Wrap">
+      <TextBox.Style>
+        <Style TargetType="TextBox">
           <Setter Property="Visibility" Value="Visible" />
           <Style.Triggers>
             <DataTrigger Binding="{Binding ErrorMessage}" Value="{x:Null}">
@@ -34,11 +28,18 @@
             </DataTrigger>
           </Style.Triggers>
         </Style>
-      </Border.Style>
-      <TextBlock FontSize="11"
-                 Foreground="#FFB4B4"
-                 Text="{Binding ErrorMessage}"
-                 TextWrapping="Wrap" />
-    </Border>
+      </TextBox.Style>
+    </TextBox>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <ItemsControl ItemsSource="{Binding PreviewElements}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Orientation="Horizontal" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+      </ItemsControl>
+    </ScrollViewer>
   </DockPanel>
 </UserControl>
