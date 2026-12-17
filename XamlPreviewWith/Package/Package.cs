@@ -44,11 +44,11 @@ namespace XamlPreviewWith
     /// Gets the title for the specified tool window.
     /// </summary>
     /// <remarks>
-    /// The title is "Xaml PreviewWith" regardless of the tool window identifier.
+    /// The title is "Xaml Preview" regardless of the tool window identifier.
     /// </remarks>
     /// <param name="toolWindowId">The identifier of the tool window.</param>
     /// <returns>The title used for the tool window.</returns>
-    public override string GetTitle( int toolWindowId ) => "Xaml PreviewWith";
+    public override string GetTitle( int toolWindowId ) => "Xaml Preview";
 
     /// <summary>
     /// Gets the pane type.
