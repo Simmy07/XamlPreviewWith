@@ -3,9 +3,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:vsshell="clr-namespace:Microsoft.VisualStudio.Shell;assembly=Microsoft.VisualStudio.Shell.15.0"
+             xmlns:vs="clr-namespace:Microsoft.VisualStudio.Shell;assembly=Microsoft.VisualStudio.Shell.15.0"
              d:DesignHeight="600"
              d:DesignWidth="800"
+             Foreground="{DynamicResource {x:Static vs:VsBrushes.ToolWindowTextKey}}"
              mc:Ignorable="d">
   <DockPanel>
     <TextBox MaxHeight="200"
@@ -38,6 +39,43 @@
                        Orientation="Horizontal" />
           </ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Grid Margin="4">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+              </Grid.RowDefinitions>
+
+              <!--  Row 0: Themed preview Border  -->
+              <Border Grid.Row="0">
+                <ContentPresenter Content="{Binding PreviewContent}" />
+              </Border>
+
+              <!--  Row 1: Theme title label underneath (collapsed when Header is null or empty)  -->
+              <TextBlock Grid.Row="1"
+                         Margin="0,6,0,2"
+                         HorizontalAlignment="Center"
+                         FontSize="12"
+                         Foreground="{DynamicResource {x:Static vs:VsBrushes.ToolWindowTextKey}}"
+                         Opacity="0.8"
+                         Text="{Binding Header}">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock">
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding Header}" Value="{x:Null}">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                      </DataTrigger>
+                      <DataTrigger Binding="{Binding Header}" Value="">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
       </ItemsControl>
     </ScrollViewer>
   </DockPanel>
